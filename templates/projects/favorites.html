@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+    <div class="mb-5">
+        <h1 class="fw-bold text-dark mb-2">Избранные проекты</h1>
+        <p class="text-muted fs-5 mb-0">Список проектов, которые вы сохранили для быстрого доступа</p>
+    </div>
+
+    {% if favorites %}
+        <div class="row g-4">
+            {% for fav in favorites %}
+                <div class="col-12" id="fav-card-{{ fav.project.pk }}">
+                    <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                        <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+                            <div class="flex-grow-1">
+                                <h3 class="h5 card-title mb-2 fw-bold">
+                                    <a href="{% url 'projects:detail' fav.project.pk %}" class="text-decoration-none text-dark" style="transition: color 0.2s;" onmouseover="this.style.color='#4f46e5'" onmouseout="this.style.color='#212529'">
+                                        {{ fav.project.title }}
+                                    </a>
+                                </h3>
+                                <p class="card-text text-muted small mb-0 line-clamp" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;">
+                                    {{ fav.project.description }}
+                                </p>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="badge px-3 py-2 rounded-pill fs-7 fw-semibold {% if fav.project.status == 'open' %}bg-success-subtle text-success{% else %}bg-secondary-subtle text-secondary{% endif %}">
+                                    {{ fav.project.get_status_display }}
+                                </span>
+                                <button class="btn btn-outline-danger btn-sm px-3 py-2 rounded-3 fw-medium d-flex align-items-center gap-1 favorite-btn" data-project-id="{{ fav.project.pk }}" data-url="{% url 'projects:favorite_toggle' fav.project.pk %}">
+                                    <svg xmlns="http://w3.org" width="16" height="16" fill="currentColor" class="bi bi-trash3" viewBox="0 0 16 16"><path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"/></svg>
+                                    Удалить
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div class="mt-4">
+            {% include 'includes/pagination.html' %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <div class="bg-white rounded-4 p-5 d-inline-block shadow-sm">
+                <svg xmlns="http://w3.org" width="48" height="48" fill="#eab308" class="bi bi-star mb-3" viewBox="0 0 16 16"><path d="M2.866 14.85c-.078.444.36.791.746.593l4.39-2.256 4.389 2.256c.386.198.824-.149.746-.592l-.83-4.73 3.522-3.356c.33-.314.16-.888-.282-.95l-4.898-.696L8.465.792a.513.513 0 0 0-.927 0L5.354 5.12l-4.898.696c-.441.062-.612.636-.283.95l3.523 3.356-.83 4.73zm4.905-2.767-3.686 1.894.694-3.957a.56.56 0 0 0-.163-.505L1.71 6.745l4.052-.576a.53.53 0 0 0 .393-.288L8 2.223l1.847 3.658a.53.53 0 0 0 .393.288l4.052.575-2.906 2.77a.56.56 0 0 0-.163.506l.694 3.957-3.686-1.894a.5.5 0 0 0-.461 0z"/></nav>
+                <p class="text-muted fs-5 mb-0">У вас нет избранных проектов.</p>
+                <a href="{% url 'projects:list' %}" class="btn btn-primary px-4 py-2 rounded-3 mt-3 small fw-medium" style="background: #4f46e5; border: none;">Перейти к проектам</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.favorite-btn').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const btn = this;
+            const url = btn.getAttribute('data-url');
+            const projectId = btn.getAttribute('data-project-id');
+            const card = document.getElementById(`fav-card-${projectId}`);
+            
+            let csrfToken = null;
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.startsWith('csrftoken=')) {
+                    csrfToken = cookie.substring('csrftoken='.length, cookie.length);
+                    break;
+                }
+            }
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': csrfToken
+                }
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Ошибка сети');
+                return response.json();
+            })
+            .then(data => {
+                if (!data.liked && card) {
+                    card.style.transition = 'all 0.3s ease';
+                    card.style.opacity = '0';
+                    card.style.transform = 'scale(0.95)';
+                    
+                    setTimeout(() => {
+                        card.remove();
+                        const remainingCards = document.querySelectorAll('[id^="fav-card-"]');
+                        if (remainingCards.length === 0) {
+                            window.location.reload();
+                        }
+                    }, 300);
+                }
+            })
+            .catch(err => console.error('Ошибка удаления:', err));
+        });
+    });
+});
+</script>
+{% endblock %}

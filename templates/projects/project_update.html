@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 bg-white p-4 p-md-5">
+            <h2 class="fw-bold mb-2 text-dark text-center">Редактирование проекта</h2>
+            <p class="text-muted text-center small mb-4">Внесите изменения в поля ниже для обновления информации о проекте</p>
+            
+            <form method="post" novalidate>
+                {% csrf_token %}
+                
+                <div class="mb-4">
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label fw-medium text-secondary small">{{ field.label }}</label>
+                            {% if field.errors %}
+                                <div class="text-danger small mb-1">{{ field.errors|striptags }}</div>
+                            {% endif %}
+                            <div class="input-group">
+                                {{ field }}
+                            </div>
+                            {% if field.help_text %}
+                                <div class="form-text text-muted small">{{ field.help_text }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="d-flex flex-column gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary w-100 py-2.5 rounded-3 fw-medium shadow-sm" style="background: #4f46e5; border: none;">
+                        Сохранить изменения
+                    </button>
+                    <a href="{% url 'projects:detail' form.instance.pk %}" class="btn btn-light w-100 py-2.5 rounded-3 text-secondary fw-medium">
+                        Отмена
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('input, textarea, select').forEach(function(element) {
+        if (element.type !== 'checkbox') {
+            element.classList.add('form-control');
+        }
+    });
+
+    document.querySelectorAll('#id_skills label').forEach(function(label) {
+        label.className = 'btn btn-outline-secondary btn-sm m-1 d-inline-flex align-items-center gap-1.5';
+        let checkbox = label.querySelector('input[type="checkbox"]');
+        if (checkbox) {
+            checkbox.className = 'form-check-input m-0';
+            if (checkbox.checked) {
+                label.classList.remove('btn-outline-secondary');
+                label.classList.add('btn-primary');
+            }
+            checkbox.addEventListener('change', function() {
+                if (this.checked) {
+                    label.classList.remove('btn-outline-secondary');
+                    label.classList.add('btn-primary');
+                } else {
+                    label.classList.remove('btn-primary');
+                    label.classList.add('btn-outline-secondary');
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

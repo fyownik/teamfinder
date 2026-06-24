@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 bg-white p-4 p-md-5">
+            <h2 class="fw-bold mb-2 text-dark text-center">Редактирование профиля</h2>
+            <p class="text-muted text-center small mb-4">Обновите личную информацию, аватар и список ваших профессиональных навыков</p>
+            
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                
+                <div class="mb-4">
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label fw-medium text-secondary small">{{ field.label }}</label>
+                            {% if field.errors %}
+                                <div class="text-danger small mb-1">{{ field.errors|striptags }}</div>
+                            {% endif %}
+                            <div class="input-group">
+                                {{ field }}
+                            </div>
+                            {% if field.help_text %}
+                                <div class="form-text text-muted small" style="font-size: 0.75rem; line-height: 1.4;">{{ field.help_text }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="d-flex flex-column gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary w-100 py-2.5 rounded-3 fw-medium shadow-sm" style="background: #4f46e5; border: none;">
+                        Сохранить
+                    </button>
+                    <a href="{% url 'users:profile_detail' user.username %}" class="btn btn-light w-100 py-2.5 rounded-3 text-secondary fw-medium">
+                        Отмена
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('input, textarea, select').forEach(function(element) {
+        if (element.type !== 'file' && element.type !== 'checkbox') {
+            element.classList.add('form-control');
+        } else if (element.type === 'file') {
+            element.classList.add('form-control');
+        } else if (element.type === 'checkbox') {
+            element.classList.add('form-check-input');
+        }
+    });
+</script>
+{% endblock %}

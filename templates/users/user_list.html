@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="container py-5">
+    <div class="mb-5">
+        <h1 class="fw-bold text-dark mb-2" style="letter-spacing: -1px;">Участники платформы</h1>
+        <p class="text-secondary fs-5 mb-0">Познакомьтесь с участниками проекта и найдите единомышленников для вашей команды</p>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mb-5">
+        <form method="get" class="row g-3 align-items-end" novalidate>
+            {% for field in filter.form %}
+                <div class="col-12 col-md-4">
+                    <label for="{{ field.id_for_label }}" class="form-label fw-medium text-secondary small mb-1">{{ field.label }}</label>
+                    {{ field }}
+                </div>
+            {% endfor %}
+            <div class="col-12 col-md-4">
+                <button type="submit" class="btn btn-primary w-100 py-2 rounded-3 fw-medium shadow-sm" style="background: #4f46e5; border: none;">
+                    Применить фильтр
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="row g-4">
+        {% for user_obj in users %}
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="card h-100 border-0 shadow-sm rounded-4 bg-white text-center p-4" style="transition: all 0.25s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 12px 24px rgba(0,0,0,0.06)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 .125rem .25rem rgba(0,0,0,0.075)';">
+                    <div class="card-body p-0 d-flex flex-column h-100">
+                        <a href="{% url 'users:profile_detail' user_obj.username %}" class="text-decoration-none text-dark d-block mb-3">
+                            <div class="mb-3 position-relative d-inline-block">
+                                {% if user_obj.avatar %}
+                                    <img src="{{ user_obj.avatar.url }}" alt="avatar" class="rounded-circle border object-fit-cover shadow-sm" width="84" height="84" style="border-color: #f1f5f9 !important;">
+                                {% else %}
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center border fw-bold text-white shadow-sm" 
+                                        style="width: 84px; height: 84px; font-size: 2.2rem; background: linear-gradient(135deg, #6366f1, #a855f7); border-color: rgba(255,255,255,0.2) !important;">
+                                        {{ user_obj.username|slice:":1"|upper }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <h3 class="h6 card-title mb-1 fw-bold text-truncate" style="line-height: 1.4;">{{ user_obj.get_full_name|default:user_obj.username }}</h3>
+                            <span class="text-muted small">@{{ user_obj.username }}</span>
+                        </a>
+                        
+                        <p class="card-text text-secondary small flex-grow-1 mb-4" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5;">
+                            {{ user_obj.about|default:"Описание профиля отсутствует" }}
+                        </p>
+
+                        <div class="mt-auto pt-3 border-top" style="border-color: #f1f5f9 !important;">
+                            <a href="{% url 'users:profile_detail' user_obj.username %}" class="btn btn-light btn-sm w-100 py-2 rounded-3 text-secondary fw-semibold bg-light border-0" style="font-size: 0.8rem; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='#e2e8f0';" onmouseout="this.style.backgroundColor='#f8fafc';">
+                                Посмотреть контакты
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12 text-center py-5">
+                <div class="bg-white rounded-4 p-5 d-inline-block shadow-sm border border-light">
+                    <svg xmlns="http://w3.org" width="56" height="56" fill="#94a3b8" class="bi bi-person-x mb-3" viewBox="0 0 16 16"><path d="M11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4m.002 6a5.7 5.7 0 0 1-.012-1H1.5a.5.5 0 0 1-.5-.5V12c0-1.664 1.333-3 4.167-3q.19 0 .37.01c-.26.3-.46.65-.58 1.04-.15.52-.16 1.07-.03 1.62l.14.54c.15.53.42 1.02.81 1.41l.24.24a4 4 0 0 1-.03.11ZM11.854 8.146a.5.5 0 0 1 .708 0l1.292 1.293 1.293-1.293a.5.5 0 1 1 .708.708L14.56 10.154l1.293 1.293a.5.5 0 0 1-.708.708l-1.293-1.293-1.293 1.293a.5.5 0 0 1-.708-.708l1.293-1.293-1.293-1.293a.5.5 0 0 1 0-.708z"/></svg>
+                    <p class="text-secondary fs-5 mb-0 fw-medium">Пользователи не найдены.</p>
+                    <p class="text-muted small">Попробуйте изменить параметры фильтрации.</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav class="d-flex justify-content-center mt-5">
+            <ul class="pagination shadow-sm border-0 rounded-3 overflow-hidden">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link border-0 text-dark py-2.5 px-3 bg-white" href="?page=1" style="transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='#f1f5f9';" onmouseout="this.style.backgroundColor='#fff';">
+                            &laquo;
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link border-0 text-dark py-2.5 px-3 bg-white" href="?page={{ page_obj.previous_page_number }}" style="transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='#f1f5f9';" onmouseout="this.style.backgroundColor='#fff';">
+                            &lsaquo;
+                        </a>
+                    </li>
+                {% endif %}
+
+                <li class="page-item disabled">
+                    <span class="page-link border-0 text-secondary fw-semibold bg-light py-2.5 px-4" style="font-size: 0.95rem;">
+                        {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+                    </span>
+                </li>
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link border-0 text-dark py-2.5 px-3 bg-white" href="?page={{ page_obj.next_page_number }}" style="transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='#f1f5f9';" onmouseout="this.style.backgroundColor='#fff';">
+                            &rsaquo;
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link border-0 text-dark py-2.5 px-3 bg-white" href="?page={{ page_obj.paginator.num_pages }}" style="transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='#f1f5f9';" onmouseout="this.style.backgroundColor='#fff';">
+                            &raquo;
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+
+<script>
+    document.querySelectorAll('.card input, .card select').forEach(function(element) {
+        element.classList.add('form-control');
+    });
+</script>
+{% endblock %}

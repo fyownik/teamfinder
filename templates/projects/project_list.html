@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-4 mb-5">
+        <div>
+            <h1 class="display-5 fw-bold text-dark mb-2" style="letter-spacing: -1px;">Актуальные проекты</h1>
+            <p class="text-secondary fs-5 mb-0">Найдите интересный проект и присоединитесь к команде единомышленников</p>
+        </div>
+        {% if user.is_authenticated %}
+            <a href="{% url 'projects:create' %}" class="btn btn-primary btn-lg px-4 py-2.5 rounded-3 shadow-sm d-flex align-items-center gap-2 fw-semibold" style="background: #4f46e5; border: none; transition: all 0.2s;" onmouseover="this.style.background='#4338ca'" onmouseout="this.style.background='#4f46e5'">
+                <svg xmlns="http://w3.org" width="20" height="20" fill="currentColor" class="bi bi-plus-lg" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5a.5.5 0 0 1 .5-.5"/></svg>
+                Создать проект
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        {% for project in projects %}
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white" style="transition: all 0.25s ease;" onmouseover="this.style.transform='translateY(-6px)'; this.style.boxShadow='0 12px 24px rgba(0,0,0,0.06)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 .125rem .25rem rgba(0,0,0,0.075)';">
+                    <div class="card-body p-4 d-flex flex-column h-100">
+                        <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+                            <a href="{% url 'users:profile_detail' project.author.username %}" class="text-decoration-none gap-2 d-flex align-items-center">
+                                {% if project.author.avatar %}
+                                    <img src="{{ project.author.avatar.url }}" alt="avatar" class="rounded-circle object-fit-cover border" width="36" height="36" style="border-color: #334155 !important;">
+                                {% else %}
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center border fw-bold text-white shadow-sm" 
+                                        style="width: 36px; height: 36px; font-size: 0.9rem; background: linear-gradient(135deg, #6366f1, #a855f7); border-color: rgba(255,255,255,0.2) !important;">
+                                        {{ project.author.username|slice:":1"|upper }}
+                                    </div>
+                                {% endif %}
+                                <span class="fw-semibold small text-white">{{ project.author.full_name|default:project.author.username }}</span>
+                            </a>
+                            <span class="text-secondary small bg-dark-subtle border px-3 py-1 rounded-3" style="font-size: 0.85rem; border-color: #334155 !important; color: #94a3b8 !important;">
+                                {{ project.created_at|date:"d.m.Y" }}
+                            </span>
+                        </div>
+
+                        <h3 class="h5 card-title mb-2 fw-bold" style="line-height: 1.4;">
+                            <a href="{% url 'projects:detail' project.pk %}" class="text-decoration-none text-dark" style="transition: color 0.2s;" onmouseover="this.style.color='#4f46e5'" onmouseout="this.style.color='#212529'">{{ project.title }}</a>
+                        </h3>
+                        
+                        <p class="card-text text-secondary small flex-grow-1 mb-4" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.6;">
+                            {{ project.description }}
+                        </p>
+
+                        <div class="d-flex align-items-center justify-content-between mt-auto pt-3 border-top" style="border-color: #f1f5f9 !important;">
+                            <div class="d-flex align-items-center text-secondary small gap-2 bg-light px-2.5 py-1 rounded-3 fw-medium">
+                                <svg xmlns="http://w3.org" width="15" height="15" fill="currentColor" class="bi bi-people-fill text-muted" viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4q0 1 1 1h4.216A2.24 2.24 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816M4.92 10A5.5 5.5 0 0 0 4 13H1c0-.26.164-1.03.76-1.724C2.312 10.629 3.282 10 5 10q.413 0 .79.041a4.2 4.2 0 0 1-.87 1.24zM4 5.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0m1.5-1.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/></svg>
+                                <span>{{ project.participants.count }}</span>
+                            </div>
+                            
+                            {% if user.is_authenticated %}
+                                <button class="btn p-2 favorite-btn border-0 d-flex align-items-center justify-content-center bg-light rounded-3" data-project-id="{{ project.pk }}" data-url="{% url 'projects:favorite_toggle' project.pk %}" style="transition: all 0.2s;" onmouseover="this.style.transform='scale(1.1)';" onmouseout="this.style.transform='none';">
+                                    {% if project.pk in user_favorite_ids %}
+                                    <svg xmlns="http://w3.org" width="20" height="20" fill="#eab308" class="bi bi-star-fill" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/></svg>
+                                {% else %}
+                                    <svg xmlns="http://w3.org" width="20" height="20" fill="#64748b" class="bi bi-star" viewBox="0 0 16 16"><path d="M2.866 14.85c-.078.444.36.791.746.593l4.39-2.256 4.389 2.256c.386.198.824-.149.746-.592l-.83-4.73 3.522-3.356c.33-.314.16-.888-.282-.95l-4.898-.696L8.465.792a.513.513 0 0 0-.927 0L5.354 5.12l-4.898.696c-.441.062-.612.636-.283.95l3.523 3.356-.83 4.73zm4.905-2.767-3.686 1.894.694-3.957a.56.56 0 0 0-.163-.505L1.71 6.745l4.052-.576a.53.53 0 0 0 .393-.288L8 2.223l1.847 3.658a.53.53 0 0 0 .393.288l4.052.575-2.906 2.77a.56.56 0 0 0-.163.506l.694 3.957-3.686-1.894a.5.5 0 0 0-.461 0z"/></svg>
+                                {% endif %}
+
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12 text-center py-5">
+                <div class="bg-white rounded-4 p-5 d-inline-block shadow-sm border border-light">
+                    <svg xmlns="http://w3.org" width="56" height="56" fill="#94a3b8" class="bi bi-folder2-open mb-3" viewBox="0 0 16 16"><path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184l.79.895H13.5A1.5 1.5 0 0 1 15 5.5v7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5zM2.5 3a.5.5 0 0 0-.5.5v8a.5.5 0 0 0 .5.5h11a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.5-.5H8.344a.5.5 0 0 1-.372-.166l-.943-1.07A1.5 1.5 0 0 0 5.93 3z"/></svg>
+                    <p class="text-secondary fs-5 mb-0 fw-medium">Активных проектов пока нет.</p>
+                    <p class="text-muted small">Станьте первым, кто создаст проект!</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav class="d-flex justify-content-center mt-5">
+            <ul class="pagination shadow-sm border-0 rounded-3 overflow-hidden">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link border-0 text-dark py-2.5 px-3 bg-white" href="?page=1" style="transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='#f1f5f9';" onmouseout="this.style.backgroundColor='#fff';">
+                            &laquo;
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link border-0 text-dark py-2.5 px-3 bg-white" href="?page={{ page_obj.previous_page_number }}" style="transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='#f1f5f9';" onmouseout="this.style.backgroundColor='#fff';">
+                            &lsaquo;
+                        </a>
+                    </li>
+                {% endif %}
+
+                <li class="page-item disabled">
+                    <span class="page-link border-0 text-secondary fw-semibold bg-light py-2.5 px-4" style="font-size: 0.95rem;">
+                        {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+                    </span>
+                </li>
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link border-0 text-dark py-2.5 px-3 bg-white" href="?page={{ page_obj.next_page_number }}" style="transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='#f1f5f9';" onmouseout="this.style.backgroundColor='#fff';">
+                            &rsaquo;
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link border-0 text-dark py-2.5 px-3 bg-white" href="?page={{ page_obj.paginator.num_pages }}" style="transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='#f1f5f9';" onmouseout="this.style.backgroundColor='#fff';">
+                            &raquo;
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.body.addEventListener('click', function(e) {
+        const btn = e.target.closest('.favorite-btn');
+        if (btn) {
+            e.preventDefault();
+            console.log('Клик по звёздочке зафиксирован!');
+            
+            const url = btn.getAttribute('data-url');
+            
+            let csrfToken = null;
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.startsWith('csrftoken=')) {
+                    csrfToken = cookie.substring('csrftoken='.length, cookie.length);
+                    break;
+                }
+            }
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': csrfToken
+                }
+            })
+            .then(response => {
+                console.log('Ответ от сервера получен, статус:', response.status);
+                if (!response.ok) {
+                    throw new Error('Ошибка авторизации или сети');
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Данные от Django:', data);
+                if (data.liked) {
+                    btn.innerHTML = `<svg xmlns="http://w3.org" width="20" height="20" fill="#eab308" class="bi bi-star-fill" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/></svg>`;
+                } else {
+                    btn.innerHTML = `<svg xmlns="http://w3.org" width="20" height="20" fill="#64748b" class="bi bi-star" viewBox="0 0 16 16"><path d="M2.866 14.85c-.078.444.36.791.746.593l4.39-2.256 4.389 2.256c.386.198.824-.149.746-.592l-.83-4.73 3.522-3.356c.33-.314.16-.888-.282-.95l-4.898-.696L8.465.792a.513.513 0 0 0-.927 0L5.354 5.12l-4.898.696c-.441.062-.612.636-.283.95l3.523 3.356-.83 4.73zm4.905-2.767-3.686 1.894.694-3.957a.56.56 0 0 0-.163-.505L1.71 6.745l4.052-.576a.53.53 0 0 0 .393-.288L8 2.223l1.847 3.658a.53.53 0 0 0 .393.288l4.052.575-2.906 2.77a.56.56 0 0 0-.163.506l.694 3.957-3.686-1.894a.5.5 0 0 0-.461 0z"/></svg>`;
+                }
+            })
+            .catch(err => {
+                console.error('Ошибка в процессе обработки:', err);
+            });
+        }
+    });
+});
+</script>
+{% endblock %}
+

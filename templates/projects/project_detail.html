@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-12 col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 p-md-5 mb-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                    <span class="badge px-3 py-2 rounded-pill fs-7 fw-semibold {% if project.status == 'open' %}bg-success-subtle text-success{% else %}bg-secondary-subtle text-secondary{% endif %}">
+                        {{ project.get_status_display }}
+                    </span>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="text-muted small">{{ project.created_at|date:"d.m.Y" }}</span>
+                        {% if user.is_authenticated %}
+                            <button class="btn p-1 favorite-btn border-0 d-flex align-items-center justify-content-center ms-2" data-project-id="{{ project.pk }}" data-url="{% url 'projects:favorite_toggle' project.pk %}" style="transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='none'">
+                                {% if is_favorite %}
+                                    <svg xmlns="http://w3.org" width="24" height="24" fill="#eab308" class="bi bi-star-fill" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/></svg>
+                                {% else %}
+                                    <svg xmlns="http://w3.org" width="24" height="24" fill="#9ca3af" class="bi bi-star" viewBox="0 0 16 16"><path d="M2.866 14.85c-.078.444.36.791.746.593l4.39-2.256 4.389 2.256c.386.198.824-.149.746-.592l-.83-4.73 3.522-3.356c.33-.314.16-.888-.282-.95l-4.898-.696L8.465.792a.513.513 0 0 0-.927 0L5.354 5.12l-4.898.696c-.441.062-.612.636-.283.95l3.523 3.356-.83 4.73zm4.905-2.767-3.686 1.894.694-3.957a.56.56 0 0 0-.163-.505L1.71 6.745l4.052-.576a.53.53 0 0 0 .393-.288L8 2.223l1.847 3.658a.53.53 0 0 0 .393.288l4.052.575-2.906 2.77a.56.56 0 0 0-.163.506l.694 3.957-3.686-1.894a.5.5 0 0 0-.461 0z"/></svg>
+                                {% endif %}
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <h1 class="fw-bold text-dark mb-4">{{ project.title }}</h1>
+                
+                <div class="fs-6 text-secondary mb-4 style-description" style="line-height: 1.7;">
+                    {{ project.description|linebreaks }}
+                </div>
+
+                {% if project.github_repo %}
+                    <div class="mt-4 p-3 bg-light rounded-3 d-flex align-items-center gap-3">
+                        <svg xmlns="http://w3.org" width="24" height="24" fill="currentColor" class="bi bi-github text-dark" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>
+                        <a href="{{ project.github_repo }}" target="_blank" class="text-decoration-none fw-medium text-dark stretched-link">Репозиторий проекта на GitHub</a>
+                    </div>
+                {% endif %}
+
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-5 pt-4 border-top" style="border-color: #f3f4f6 !important;">
+                    {% if user.is_authenticated %}
+                        {% if user != project.author %}
+                            {% if user != project.author %}
+                                {% if user.id in participants_ids %}
+                                    <form method="post" action="{% url 'projects:leave' project.pk %}" class="m-0">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger px-4 py-2 rounded-3 fw-medium">Покинуть проект</button>
+                                    </form>
+                                {% else %}
+                                    <form method="post" action="{% url 'projects:join' project.pk %}" class="m-0">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-primary px-4 py-2 rounded-3 fw-medium" style="background: #4f46e5; border: none;">Присоединиться к проекту</button>
+                                    </form>
+                                {% endif %}
+                            {% endif %}
+                        {% else %}
+                            {% if user == project.author %}
+                                <a href="{% url 'projects:update' project.pk %}" class="btn btn-light text-secondary border border-secondary-subtle px-4 py-2 rounded-3 fw-medium">Редактировать</a>
+                                {% if project.status == 'open' %}
+                                    <form method="post" action="{% url 'projects:close' project.pk %}" class="m-0" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-secondary px-4 py-2 rounded-3 fw-medium">Завершить проект</button>
+                                    </form>
+                                {% endif %}
+                                <a href="{% url 'projects:delete' project.pk %}" class="btn btn-danger px-4 py-2 rounded-3 fw-medium">Удалить</a>
+                            {% endif %}
+                        {% endif %}
+                    {% endif %}
+                    <button class="btn btn-light text-dark border px-3 py-2 rounded-3 fw-medium small d-inline-flex align-items-center justify-content-center gap-2" onclick="shareProject()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-share" viewBox="0 0 16 16">
+                            <path d="M13.5 1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M11 2.5a2.5 2.5 0 1 1 .603 1.628l-6.718 3.12a2.5 2.5 0 0 1 0 1.504l6.718 3.12a2.5 2.5 0 1 1-.488.876l-6.718-3.12a2.5 2.5 0 1 1 0-3.256l6.718-3.12A2.5 2.5 0 0 1 11 2.5m-8.5 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m11 5.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3"/>
+                        </svg>
+                        <span>Поделиться</span>
+                    </button>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-body-tertiary">
+                <h4 class="fw-bold mb-3 fs-5 text-body">Автор проекта</h4>
+                <div class="d-flex align-items-center gap-3">
+                    {% if project.author.avatar %}
+                        <img src="{{ project.author.avatar.url }}" alt="avatar" class="rounded-circle object-fit-cover border border-secondary-subtle" width="48" height="48">
+                    {% else %}
+                        <div class="rounded-circle d-flex align-items-center justify-content-center border fw-bold text-secondary bg-body-secondary" style="width: 48px; height: 48px; font-size: 1.1rem;">
+                            {{ project.author.username|slice:":1"|upper }}
+                        </div>
+                    {% endif %}
+                    <div>
+                        <a href="{% url 'users:profile_detail' project.author.username %}" class="text-decoration-none text-body fw-bold d-block">
+                            {{ project.author.full_name|default:project.author.username }}
+                        </a>
+                        <span class="text-secondary small">@{{ project.author.username }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                <h4 class="fw-bold mb-3 text-dark fs-5">Команда ({{ participants.count }})</h4>
+                <div class="d-flex flex-column gap-3">
+                    {% for participation in participants %}
+                        <div class="d-flex align-items-center justify-content-between p-2 rounded-3 bg-light-subtle border" style="border-color: #f3f4f6 !important;">
+                            <a href="{% url 'users:profile_detail' participation.user.username %}" class="text-decoration-none text-dark fw-medium small d-flex align-items-center gap-2">
+                                <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center fw-bold" style="width: 28px; height: 28px; font-size: 0.75rem;">
+                                    {{ participation.user.username|slice:":1"|upper }}
+                                </div>
+                                {{ participation.user.get_full_name|default:participation.user.username }}
+                            </a>
+                            {% if participation.user == project.author %}
+                                <span class="badge bg-primary-subtle text-primary fw-normal small" style="font-size: 0.7rem;">Оунер</span>
+                            {% endif %}
+                        </div>
+                    {% empty %}
+                        <p class="text-muted small mb-0 py-2">В команде ещё нет участников.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function shareProject() {
+    if (navigator.share) {
+        navigator.share({
+            title: '{{ project.title }}',
+            url: window.location.href
+        });
+    } else {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            alert('Ссылка скопирована!');
+        });
+    }
+}
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.body.addEventListener('click', function(e) {
+        const btn = e.target.closest('.favorite-btn');
+        if (btn) {
+            e.preventDefault();
+            console.log('Клик по звёздочке зафиксирован!');
+            
+            const url = btn.getAttribute('data-url');
+            
+            let csrfToken = null;
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.startsWith('csrftoken=')) {
+                    csrfToken = cookie.substring('csrftoken='.length, cookie.length);
+                    break;
+                }
+            }
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': csrfToken
+                }
+            })
+            .then(response => {
+                console.log('Ответ от сервера получен, статус:', response.status);
+                if (!response.ok) {
+                    throw new Error('Ошибка авторизации или сети');
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Данные от Django:', data);
+                if (data.liked) {
+                    btn.innerHTML = `<svg xmlns="http://w3.org" width="20" height="20" fill="#eab308" class="bi bi-star-fill" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/></svg>`;
+                } else {
+                    btn.innerHTML = `<svg xmlns="http://w3.org" width="20" height="20" fill="#64748b" class="bi bi-star" viewBox="0 0 16 16"><path d="M2.866 14.85c-.078.444.36.791.746.593l4.39-2.256 4.389 2.256c.386.198.824-.149.746-.592l-.83-4.73 3.522-3.356c.33-.314.16-.888-.282-.95l-4.898-.696L8.465.792a.513.513 0 0 0-.927 0L5.354 5.12l-4.898.696c-.441.062-.612.636-.283.95l3.523 3.356-.83 4.73zm4.905-2.767-3.686 1.894.694-3.957a.56.56 0 0 0-.163-.505L1.71 6.745l4.052-.576a.53.53 0 0 0 .393-.288L8 2.223l1.847 3.658a.53.53 0 0 0 .393.288l4.052.575-2.906 2.77a.56.56 0 0 0-.163.506l.694 3.957-3.686-1.894a.5.5 0 0 0-.461 0z"/></svg>`;
+                }
+            })
+            .catch(err => {
+                console.error('Ошибка в процессе обработки:', err);
+            });
+        }
+    });
+});
+</script>
+{% endblock %}
