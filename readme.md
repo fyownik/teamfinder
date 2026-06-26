@@ -79,5 +79,5 @@ docker compose down && docker compose up --force-recreate
 
 ## Автор проекта и контактные данные:
 
-Запара Дарья
-email: dashazapara2021@gmail.com
+- Запара Дарья
+- email: dashazapara2021@gmail.com

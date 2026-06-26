@@ -59,7 +59,7 @@ class LoginForm(AuthenticationForm):
 
 class ProfileEditForm(forms.ModelForm):
     full_name = forms.CharField(max_length=150, label="Имя и фамилия", required=False)
-    email = forms.EmailField(label="Email", required=False) 
+    email = forms.EmailField(label="Email", required=False)
     skills = forms.ModelMultipleChoiceField(
         queryset=Skill.objects.all(),
         required=False,
