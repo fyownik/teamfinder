@@ -28,7 +28,6 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     'users',
     'projects',
-    'core',
     'django_bootstrap5',
 ]
 

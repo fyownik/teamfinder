@@ -9,4 +9,3 @@ gunicorn==21.2.0
 flake8==7.0.0
 django-filter>=24.0
 django_bootstrap5
-python-decouple
